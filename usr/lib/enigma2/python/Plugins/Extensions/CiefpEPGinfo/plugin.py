@@ -128,7 +128,7 @@ config.plugins.ciefpepginfo.translate_titles = ConfigYesNo(default=False)
 
 PLUGIN_NAME = "CiefpEPGinfo"
 PLUGIN_DESC = "FHD EPG Info with TMDB/OMDb enrichment"
-PLUGIN_VERSION = "1.7"
+PLUGIN_VERSION = "1.8"
 PLUGIN_DIR = os.path.dirname(__file__) if '__file__' in globals() else \
     "/usr/lib/enigma2/python/Plugins/Extensions/CiefpEPGinfo"
 
@@ -966,7 +966,7 @@ class CiefpEPGinfoMain(Screen):
         <screen name="CiefpEPGinfoMain" position="0,0" size="1920,1080"
                 backgroundColor="#011a2e">
 
-            <widget name="picon" position="40,40" size="220,140" alphatest="blend" zPosition="2"/>
+            <widget name="picon" position="20,40" size="230,140" alphatest="blend" zPosition="2"/>
 
             <widget name="day" position="500,40" size="200,40" font="Regular;30"
                     foregroundColor="#00BFFF" backgroundColor="#011a2e" transparent="1" halign="left"/>
