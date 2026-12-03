@@ -128,7 +128,7 @@ config.plugins.ciefpepginfo.translate_titles = ConfigYesNo(default=False)
 
 PLUGIN_NAME = "CiefpEPGinfo"
 PLUGIN_DESC = "FHD EPG Info with TMDB/OMDb enrichment"
-PLUGIN_VERSION = "1.6"
+PLUGIN_VERSION = "1.7"
 PLUGIN_DIR = os.path.dirname(__file__) if '__file__' in globals() else \
     "/usr/lib/enigma2/python/Plugins/Extensions/CiefpEPGinfo"
 
@@ -1253,7 +1253,8 @@ class CiefpEPGinfoMain(Screen):
 
     def _init_picon_manager(self):
         possible_paths = [
-            "/picon/",
+            "/picon/",  # OpenATV, OpenPLi, Pure2, OpenBH...
+            "/boot/picon/",  # ← NOVO: HD Satelit
             "/media/usb/picon/",
             "/media/hdd/picon/",
             "/usr/share/enigma2/picon/",

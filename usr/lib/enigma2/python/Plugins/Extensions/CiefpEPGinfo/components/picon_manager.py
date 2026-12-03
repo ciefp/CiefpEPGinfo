@@ -15,63 +15,52 @@ class PiconManager:
         self.search_dirs = []
         self.picon_name_cache = {}  # Cache za imena picona
         self.build_search_dirs()
-    
+
     def get_base_path(self, path):
         """Dohvati osnovni direktorijum"""
         if path.endswith('/picon/') or path.endswith('/picons/'):
             return path
-        
+
         current = path.rstrip('/')
         while current and not current.endswith('/picon') and not current.endswith('/picons'):
             current = os.path.dirname(current)
             if current == '/' or current == '':
                 break
-        
+
         if current and (current.endswith('/picon') or current.endswith('/picons')):
             return current + '/'
-        
+
         return path
     
     def build_search_dirs(self):
         """Izgradi listu direktorijuma za pretragu"""
         self.search_dirs = []
         self.picon_name_cache = {}  # Očisti cache
-        
-        # Uvijek dodaj /picon/ kao primarni direktorijum
+
+        # Primarni direktorijumi – svi poznati standardi
         primary_paths = [
-            "/picon/",
-            self.picon_path,
+            "/picon/",  # OpenATV, OpenPLi, Pure2, OpenBH, VTi
+            "/boot/picon/",  # ← NOVO: HD Satelit
+            self.picon_path,  # ono što je plugin prosledio
         ]
-        
+
         for path in primary_paths:
             if os.path.exists(path) and path not in self.search_dirs:
                 self.search_dirs.append(path)
                 self._index_picons_in_directory(path)
-        
-        # Dodaj sve podfoldere iz /picon/
-        if os.path.exists("/picon/"):
-            try:
-                for root, dirs, files in os.walk("/picon/"):
-                    # Dodaj folder ako ima PNG
-                    has_png = any(f.lower().endswith('.png') for f in files)
-                    if has_png and root + '/' not in self.search_dirs:
-                        self.search_dirs.append(root + '/')
-                        self._index_picons_in_directory(root + '/')
-            except Exception as e:
-                print(f"Error walking /picon/: {e}")
-        
-        # Dodaj sve podfoldere iz media putanja
-        if os.path.exists(self.picon_path):
-            try:
-                for root, dirs, files in os.walk(self.picon_path):
-                    has_png = any(f.lower().endswith('.png') for f in files)
-                    if has_png and root + '/' not in self.search_dirs:
-                        self.search_dirs.append(root + '/')
-                        self._index_picons_in_directory(root + '/')
-            except Exception as e:
-                print(f"Error walking {self.picon_path}: {e}")
-        
-        # Dodaj default putanje
+                # ← NOVO: rekurzivno prođi kroz podfoldere svakog primarnog puta
+                try:
+                    for root, dirs, files in os.walk(path):
+                        has_png = any(f.lower().endswith('.png') for f in files)
+                        if has_png:
+                            root_dir = root.rstrip('/') + '/'
+                            if root_dir not in self.search_dirs:
+                                self.search_dirs.append(root_dir)
+                                self._index_picons_in_directory(root_dir)
+                except Exception as e:
+                    print(f"Error walking {path}: {e}")
+
+        # Dodaj default putanje (za slučaj da nisu u primary_paths)
         default_paths = [
             "/media/usb/picon/",
             "/media/hdd/picon/",
@@ -81,12 +70,12 @@ class PiconManager:
             if os.path.exists(path) and path not in self.search_dirs:
                 self.search_dirs.append(path)
                 self._index_picons_in_directory(path)
-        
+
         # Ukloni duplikate
         self.search_dirs = list(dict.fromkeys(self.search_dirs))
         print(f"Search dirs: {self.search_dirs}")
         print(f"Picon name cache has {len(self.picon_name_cache)} entries")
-    
+
     def _index_picons_in_directory(self, directory):
         """Indeksiraj sve pikone u direktorijumu"""
         if not os.path.exists(directory):
